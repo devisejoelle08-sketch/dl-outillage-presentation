@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquettes DL Outillage</title>
+<meta name="claude:search" content="Maquettes HTML interactives pour une entreprise de location de matériel : logo 3D animé, site public avec héros vidéo et catalogue, application mobile pour photographier et publier un produit, dashboard de gestion avec connexion, clients, devis, factures et graphiques, plus une vidéo de présentation avec voix off. Vraies photos du matériel. Les trois outils partagent le même catalogue et se mettent à jour ensemble. Rouge signal, graphite et acier.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dl.css"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/dash.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav class="mk" aria-label="Maquettes"><b>DL Outillage · maquettes</b><a href="#accueil">Logo 3D</a><a href="#site">Site internet</a><a href="#application">Application</a><a href="#dashboard">Dashboard</a><a href="#video">Vidéo</a></nav>
+
+<section class="view" id="v-accueil">
+  <div class="hub"><div class="stage" id="logo-stage" aria-label="Logo DL Outillage en 3D"></div>
+    <div class="txt"><h1>DL Outillage, un catalogue, trois outils</h1>
+      <p>Le logo reconstruit en 3D : lettres DL en métal rouge, couronne dentée en acier qui tourne, étincelles de meuleuse. Déplacez la souris dessus pour l’incliner.</p>
+      <p>Une machine photographiée dans l’application apparaît sur le site et dans le dashboard dès qu’on touche Publier.</p>
+      <button class="btn red" id="replay" style="margin-top:8px">Rejouer l’animation</button></div></div>
+  <div class="band"><div class="wrap">
+    <div class="flow" style="margin-bottom:28px"><div><b>Application</b><br><span class="small mute">photo ou vidéo, prix, Publier</span></div><i>→</i><div><b>Catalogue partagé</b><br><span class="small mute">une seule source de vérité</span></div><i>→</i><div><b>Site + dashboard</b><br><span class="small mute">mis à jour instantanément</span></div></div>
+    <div class="tiles">
+      <a class="tile" href="#site"><div class="ic"></div><h3>Site internet</h3><p class="mute">Héros vidéo, catalogue à l’heure ou à la journée, demande de réservation.</p></a>
+      <a class="tile" href="#application"><div class="ic"></div><h3>Application mobile</h3><p class="mute">Photographier, décrire, fixer le prix, publier.</p></a>
+      <a class="tile" href="#dashboard"><div class="ic"></div><h3>Dashboard</h3><p class="mute">Connexion, clients, devis, factures, marges, achats, 10 utilisateurs.</p></a>
+    </div></div></div>
+</section>
+<section class="view" id="v-site"></section>
+<section class="view" id="v-application"></section>
+<section class="view" id="v-dashboard"></section>
+<section class="view" id="v-video" style="background:#0d0e10;color:#eceae6"><div class="band"><div class="wrap">
+  <h1>Présentation vidéo</h1><p style="color:#b9bfc6;max-width:60ch">100 secondes avec voix off : le site, l’application, les accès DL Outillage Team et le dashboard. Musique rythmée composée pour la vidéo, sans droits tiers.</p>
+  <video controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9" src="../video/dl-outillage-presentation.mp4"></video></div></div></section>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/catalogue.js"></script><script src="js/data.js"></script><script src="js/logo3d.js"></script><script src="js/site.js"></script><script src="js/app.js"></script><script src="js/dash.js"></script>
+<script>{
+  const ic = document.querySelectorAll('.tile .ic');
+  ic[0].innerHTML = DL.visual(DL.all()[8]); ic[1].innerHTML = DL.visual(DL.all()[3]); ic[2].innerHTML = DL.art('groupe');
+  const inited = {};
+  let logo = null;
+  const views = {accueil: () => { logo = logo || mountLogo3D(document.getElementById('logo-stage')); },
+    site: () => initSite(document.getElementById('v-site')), application: () => initApp(document.getElementById('v-application')), dashboard: () => initDash(document.getElementById('v-dashboard')), video: () => {}};
+  const route = () => {
+    let h = location.hash.slice(1); if (!views[h]) h = 'accueil';
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
+    document.querySelectorAll('.mk a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + h));
+    if (!inited[h]) { inited[h] = true; try { views[h](); } catch (e) { console.error(e); } }
+    if (logo) h === 'accueil' ? logo.play() : logo.pause();
+    if (h !== 'video') document.querySelector('#v-video video').pause();
+    window.scrollTo(0, 0);
+  };
+  addEventListener('hashchange', route);
+  document.getElementById('replay').onclick = () => logo && logo.replay();
+  route();
+}</script>
+</body></html>
