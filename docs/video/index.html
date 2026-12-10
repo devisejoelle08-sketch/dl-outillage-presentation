@@ -1,0 +1,9 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DL Outillage · vidéo de présentation</title>
+<style>html,body{margin:0;height:100%;background:#000;font-family:system-ui,sans-serif}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}video{width:100%;height:100%;object-fit:contain;background:#000}
+#p{position:absolute;width:110px;height:110px;border-radius:50%;border:0;background:rgba(211,47,47,.95);box-shadow:0 0 0 14px rgba(211,47,47,.3);cursor:pointer}#p:after{content:"";position:absolute;left:43px;top:30px;border-left:36px solid #fff;border-top:25px solid transparent;border-bottom:25px solid transparent}
+a{position:fixed;top:14px;left:14px;color:#fff;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;text-decoration:none;font-size:14px}</style></head><body>
+<div class="w"><video id="v" controls playsinline autoplay preload="auto" poster="../vignettes/video.jpg" src="dl-outillage-presentation.mp4"></video><button id="p" aria-label="Lancer la vidéo" hidden></button></div>
+<a href="../">← Tous les outils DL Outillage</a>
+<script>const v=document.getElementById('v'),p=document.getElementById('p');
+v.play().catch(()=>{p.hidden=false;});p.onclick=()=>{p.hidden=true;v.muted=false;v.play();};v.onplay=()=>{p.hidden=true;};</script></body></html>
