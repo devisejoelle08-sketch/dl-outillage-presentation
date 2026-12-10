@@ -4,7 +4,7 @@
   const roots = {hub: document.getElementById('hub'), site: document.getElementById('siteRoot'), app: document.getElementById('appRoot'), dash: document.getElementById('dashRoot'), compta: document.getElementById('comptaRoot'), team: document.getElementById('teamRoot')};
   let mode = null, hubLogo = false, gated = false;
   const ZONE = {app: 'app', dash: 'dash', compta: 'compta'};
-  const modeOf = h => h === 'team' ? 'team' : h === 'app' ? 'app' : h === 'dashboard' ? 'dash' : h === 'comptabilite' ? 'compta' : (h === '' || h === 'plateforme') ? 'hub' : 'site';
+  const modeOf = h => h === 'team' ? 'team' : h === 'app' ? 'app' : (h === 'dashboard' || h.startsWith('dashboard/')) ? 'dash' : h === 'comptabilite' ? 'compta' : (h === '' || h === 'plateforme') ? 'hub' : 'site';
   function hub() {
     const s = DLU.stats(), st = DLS.st;
     roots.hub.querySelector('.hub-live').innerHTML = `<div class="hub-cards">

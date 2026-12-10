@@ -41,14 +41,14 @@ window.DLS = (() => {
     if (st.mode === 'init') return Promise.reject(new Error('La base n’est pas encore connectée.'));
     const doc = JSON.parse(JSON.stringify({...data, maj: now(), par: who.nom, src: who.src})); delete doc.id;
     S[c].set(id, doc); soon();
-    if (st.mode === 'local') { saveLocal(c); return Promise.resolve(id); }
+    if (st.mode === 'local') { saveLocal(c); rqueue(c, id, doc); return Promise.resolve(id); }
     const k = c + '/' + id, p = (chain.get(k) || Promise.resolve()).catch(() => {}).then(() => db.collection(c).doc(id).set(doc)).then(() => id);
     chain.set(k, p); p.catch(e => { st.etat = 'Écriture refusée : ' + (e?.code || e?.message || e); emit(); }); return p;
   }
   function patch(c, id, data) { const cur = S[c].get(id) || (c === 'materiel' ? {} : null); if (!cur) return Promise.reject(new Error('introuvable')); return put(c, id, {...cur, ...data}); }
   function del(c, id) {
     S[c].delete(id); soon();
-    if (st.mode === 'local') { saveLocal(c); return Promise.resolve(); }
+    if (st.mode === 'local') { saveLocal(c); rqueue(c, id, null); return Promise.resolve(); }
     const k = c + '/' + id, p = (chain.get(k) || Promise.resolve()).catch(() => {}).then(() => db.collection(c).doc(id).delete());
     chain.set(k, p); return p;
   }
@@ -75,8 +75,67 @@ window.DLS = (() => {
     if (!localStorage.getItem(LK + 'seed')) { const d = demo(); Object.entries(d).forEach(([c, docs]) => docs.forEach(([id, v]) => S[c].set(id, v))); COLLS.forEach(saveLocal); localStorage.setItem(LK + 'seed', '1'); }
     try { bc = new BroadcastChannel('dl-outillage'); bc.onmessage = () => { loadLocal(); st.recu = Date.now(); emit(); }; } catch (e) {}
     addEventListener('storage', e => { if (e.key?.startsWith(LK)) { loadLocal(); st.recu = Date.now(); emit(); } });
-    st.etat = 'Mode local : synchronisé entre les onglets de ce navigateur'; st.synced = true; emit();
+    st.etat = 'Mode local : synchronisé entre les onglets de ce navigateur'; st.synced = true;
+    if (relayOk()) startRelay(); emit();
   }
+
+
+  /* ---------- relais entre appareils (version en ligne hors artifact) ----------
+     Chaque installation a une « salle ». Le QR code du dashboard ouvre la même salle sur le téléphone :
+     toutes les écritures passent alors d'un appareil à l'autre (ntfy, sans compte). */
+  const RL = {on: false, salle: null, vu: new Map(), q: new Map(), t: 0, me: Math.random().toString(36).slice(2, 10), t0: 0, lastSnap: 0};
+  const RURL = () => (window.DL_RELAY || 'https://ntfy.sh/');
+  const rnd = n => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => a[x % a.length]).join(''); };
+  function salle() {
+    let q = null; try { q = new URLSearchParams(location.search).get('salle'); } catch (e) {}
+    if (q && /^[a-z0-9]{8,32}$/.test(q)) { localStorage.setItem('dl-salle', q); return q; }
+    let r = localStorage.getItem('dl-salle'); if (!r) { r = rnd(12); localStorage.setItem('dl-salle', r); } return r;
+  }
+  // Chiffrement de bout en bout : le relais ne voit qu'un nom de canal dérivé et des données chiffrées (AES-GCM, clé tirée de la salle).
+  const b64e = u => { let x = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 32768) x += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(x); };
+  const b64d = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  async function rkeys() {
+    const e = new TextEncoder(), h = await crypto.subtle.digest('SHA-256', e.encode('dl-outillage/canal/' + RL.salle));
+    RL.topic = 'dlo-' + [...new Uint8Array(h)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+    const km = await crypto.subtle.importKey('raw', e.encode(RL.salle), 'PBKDF2', false, ['deriveKey']);
+    RL.key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('dl-outillage/cle'), iterations: 60000}, km, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  }
+  async function seal(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, RL.key, new TextEncoder().encode(JSON.stringify(o))); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return 'v1.' + b64e(out); }
+  async function open_(t) { if (!t.startsWith('v1.')) return null; const a = b64d(t.slice(3)); const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: a.subarray(0, 12)}, RL.key, a.subarray(12)); return JSON.parse(new TextDecoder().decode(pt)); }
+  const topic = () => RL.topic;
+  async function rsend(msg) {
+    try { const r = await fetch(RURL() + topic(), {method: 'POST', body: await seal({...msg, from: RL.me})}); if (!r.ok) throw new Error('HTTP ' + r.status); RL.err = null; }
+    catch (e) { RL.err = e.message || String(e); st.etat = 'Liaison téléphone interrompue, nouvel essai…'; emit(); setTimeout(() => rsend(msg), 4000); }
+  }
+  function rqueue(c, id, doc) { if (!RL.on) return; RL.q.set(c + '\u0001' + id, [c, id, doc]); clearTimeout(RL.t); RL.t = setTimeout(rflush, 350); }
+  function rflush() { if (!RL.q.size) return; const ops = [...RL.q.values()]; RL.q.clear(); rsend({k: 'ops', ops}); }
+  function snapshot() { const d = {}; COLLS.forEach(c => d[c] = Object.fromEntries(S[c])); return d; }
+  function applyDoc(c, id, doc, touched) {
+    if (!S[c]) return; const cur = S[c].get(id);
+    if (doc === null) { if (cur) { S[c].delete(id); touched.add(c); } return; }
+    if (!cur || (cur.src === 'demo' && doc.src !== 'demo') || (!(doc.src === 'demo' && cur.src !== 'demo') && String(doc.maj || '') >= String(cur.maj || ''))) { if (!cur || JSON.stringify(cur) !== JSON.stringify(doc)) { S[c].set(id, doc); touched.add(c); } }
+  }
+  async function rrecv(ev) {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.event !== 'message') return;
+    let body = m.message;
+    if (m.attachment?.url) { try { body = await (await fetch(m.attachment.url)).text(); } catch (e) { return; } }
+    let x; try { x = await open_(body); } catch (e) { return; } if (!x || x.from === RL.me) return;
+    RL.vu.set(x.from, Date.now());
+    const recent = (m.time || 0) * 1000 > RL.t0 - 5000, touched = new Set();
+    if (x.k === 'hello') { if (recent) { const due = Date.now(); setTimeout(() => { if (RL.lastSnap < due) { RL.lastSnap = Date.now(); rsend({k: 'snap', data: snapshot()}); } }, 200 + Math.random() * 900); } }
+    else if (x.k === 'snap') { if (recent) RL.lastSnap = Date.now(); Object.entries(x.data || {}).forEach(([c, docs]) => Object.entries(docs || {}).forEach(([id, d]) => applyDoc(c, id, d, touched))); }
+    else if (x.k === 'ops') (x.ops || []).forEach(([c, id, d]) => applyDoc(c, id, d, touched));
+    if (touched.size) { touched.forEach(c => { try { localStorage.setItem(LK + c, JSON.stringify(Object.fromEntries(S[c]))); } catch (e) {} bc?.postMessage(c); }); st.recu = Date.now(); }
+    retat(); emit();
+  }
+  function retat() { const n = [...RL.vu.values()].filter(t => Date.now() - t < 6 * 3600e3).length; st.etat = n ? `Connecté : ${n + 1} appareils reliés (téléphone, ordinateur)` : 'Connecté : prêt à relier un téléphone (QR code dans le dashboard)'; }
+  async function startRelay() {
+    RL.salle = salle(); RL.t0 = Date.now(); try { await rkeys(); } catch (e) { return; } RL.on = true;
+    const go = () => { const es = new EventSource(RURL() + topic() + '/sse?since=12h'); RL.es = es;
+      es.onopen = () => { retat(); emit(); rsend({k: 'hello'}); }; es.onmessage = rrecv; es.onerror = () => { st.etat = 'Liaison téléphone : reconnexion…'; emit(); }; };
+    go(); retat();
+  }
+  const relayOk = () => typeof EventSource !== 'undefined' && (location.protocol === 'https:' || !!window.DL_RELAY);
 
   /* ---------- mode partagé ---------- */
   async function startCloud() {
@@ -148,7 +207,7 @@ window.DLS = (() => {
 
   const api = {st, S, items, item, list, get, put, patch, del, add, media, uid, now, loadDemo, clearDemo, pingTest, demo,
     on(f) { subs.add(f); return () => subs.delete(f); }, setWho(w) { who = {...who, ...w}; }, who: () => who,
-    canUpload: () => !!assets, actives};
+    canUpload: () => !!assets, actives, relais: () => RL.on ? {salle: RL.salle, appareils: [...RL.vu.values()].filter(t => Date.now() - t < 6 * 3600e3).length} : null};
   if (typeof document !== 'undefined') setTimeout(init, 0);
   return api;
 })();

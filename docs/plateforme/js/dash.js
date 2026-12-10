@@ -4,7 +4,7 @@ window.DashView = (() => {
   const root = document.getElementById('dashRoot');
   const MAX = 10;
   let me = null, sec = 'apercu', selDoc = null, selC = null, segL = 'actives', qInv = '', catInv = -1, booted = false;
-  const SECS = [['apercu', 'Vue d’ensemble'], ['inventaire', 'Inventaire'], ['locations', 'Locations'], ['clients', 'Clients'], ['devis', 'Devis'], ['factures', 'Factures'], ['finances', 'Résultats et marges'], ['achats', 'Achats et investissements'], ['users', 'Utilisateurs'], ['sync', 'Synchronisation']];
+  const SECS = [['apercu', 'Vue d’ensemble'], ['mobile', 'Téléphone · QR code'], ['inventaire', 'Inventaire'], ['locations', 'Locations'], ['clients', 'Clients'], ['devis', 'Devis'], ['factures', 'Factures'], ['finances', 'Résultats et marges'], ['achats', 'Achats et investissements'], ['users', 'Utilisateurs'], ['sync', 'Synchronisation']];
 
   function splash() {
     root.innerHTML = `<section class="ds-splash"><div class="stage"></div><div class="side"><div class="kick">Espace de gestion</div><h1>DL Outillage<br>pilotage</h1>
@@ -148,6 +148,21 @@ window.DashView = (() => {
         <div><label for="u-r">Rôle</label><select id="u-r"><option>Vendeur</option><option>Technicien</option><option>Comptable</option><option>Administrateur</option></select></div><div><label for="u-a">Agence</label><select id="u-a"><option>Louvroil</option><option>Fourmies</option></select></div></div>
         <button class="btn red" style="margin-top:14px">Créer le compte</button></form>`}<p class="small mute">Les comptes sont partagés avec l’application (sélecteur d’utilisateur). </p></div>`;
   };
+  R.mobile = m => {
+    const r = DLS.relais?.(), url = r ? location.origin + location.pathname + '?salle=' + r.salle + '#app' : null;
+    let qr = '';
+    if (url && window.qrcode) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({cellSize: 6, margin: 3, scalable: true}); }
+    m.innerHTML = head('Connecter un téléphone') + (r ? `<div class="cols"><div class="pan mob-qr"><h3>Scannez avec l’appareil photo du téléphone</h3>
+      <div class="qrbox">${qr}</div>
+      <p class="small mute">iPhone ou Android : ouvrez l’appareil photo, visez le code, touchez le lien. L’application s’ouvre déjà reliée à ce dashboard, au site et à la comptabilité.</p>
+      <div class="acts"><button class="btn" data-copyqr="${esc(url)}">Copier le lien</button><a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le lien</a></div></div>
+      <div class="pan"><h3>${r.appareils ? `<i class="dot on"></i>${r.appareils + 1} appareils reliés` : '<i class="dot"></i>En attente d’un téléphone'}</h3>
+      <ol class="mob-steps"><li><b>Scannez le QR code</b> avec le téléphone (iPhone ou Android, sans rien installer).</li>
+      <li><b>Installez l’application</b> sur l’écran d’accueil : iPhone, bouton Partager puis « Sur l’écran d’accueil » ; Android, menu ⋮ puis « Installer l’application ».</li>
+      <li><b>Essayez</b> : publiez un matériel ou saisissez une location sur le téléphone. Il apparaît ici, sur le site et en comptabilité en quelques secondes, et inversement.</li></ol>
+      <p class="small mute">Chaque installation a sa propre liaison privée : seuls les appareils qui ont scanné ce code partagent les données.</p></div></div>`
+      : `<div class="pan"><p>${DLS.st.mode === 'cloud' ? 'Cette version partage déjà sa base entre tous les appareils qui ouvrent la page : ouvrez simplement le même lien sur le téléphone.' : 'La liaison du téléphone fonctionne sur la version en ligne de la plateforme.'}</p></div>`);
+  };
   R.sync = m => {
     const st = DLS.st, n = c => DLS.S[c].size;
     m.innerHTML = head('Synchronisation') + `<div class="cols"><div class="pan"><h3>État</h3><p><i class="dot ${st.synced ? 'on' : ''}"></i>${esc(st.etat)}</p>
@@ -158,11 +173,13 @@ window.DashView = (() => {
       <div class="pan"><h3>Journal en direct</h3>${feedHtml(25)}</div></div>`;
   };
 
-  function draw() { if (!booted || !me) return; navDraw(); const m = root.querySelector('#dmain'); const y = m.scrollTop; R[sec](m); m.scrollTop = y; }
+  let mobSeen = false;
+  function draw() { if (!booted || !me) return; if (!mobSeen && location.hash === '#dashboard/telephone') { mobSeen = true; sec = 'mobile'; } navDraw(); const m = root.querySelector('#dmain'); const y = m.scrollTop; R[sec](m); m.scrollTop = y; }
 
   /* ---------- actions ---------- */
   async function run(p, ok) { try { await p; if (ok) toast(ok); } catch (e) { toast('Échec : ' + (e.message || e.code || e)); } }
   root.addEventListener('click', async e => {
+    const cq = e.target.closest('[data-copyqr]'); if (cq) { try { await navigator.clipboard.writeText(cq.dataset.copyqr); toast('Lien copié'); } catch (x) { prompt('Lien à ouvrir sur le téléphone', cq.dataset.copyqr); } return; }
     const t = e.target, g = s => t.closest(s);
     if (g('[data-segl]')) { segL = g('[data-segl]').dataset.segl; draw(); return; }
     if (g('tr[data-doc]')) { selDoc = g('tr[data-doc]').dataset.doc; draw(); return; }

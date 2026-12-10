@@ -31,7 +31,7 @@ window.AppView = (() => {
 
   function header() {
     const s = root.querySelector('.sync'), st = DLS.st;
-    s.className = 'sync ' + (st.synced ? 'on' : ''); s.textContent = st.mode === 'cloud' ? (st.synced ? 'Synchronisé en direct' : 'Connexion…') : st.mode === 'local' ? 'Local · onglets synchronisés' : 'Connexion…';
+    s.className = 'sync ' + (st.synced ? 'on' : ''); s.textContent = st.mode === 'cloud' ? (st.synced ? 'Synchronisé en direct' : 'Connexion…') : st.mode === 'local' ? (DLS.relais?.() ? (DLS.relais().appareils ? 'Relié au dashboard · en direct' : 'En ligne · prêt à relier') : 'Local · onglets synchronisés') : 'Connexion…';
     const u = DLT.me(), w = root.querySelector('.who'); userId = u ? u.id : '';
     w.innerHTML = `${esc(u ? u.nom.split(' ')[0] : '')} <span aria-hidden="true">⏻</span>`; w.setAttribute('aria-label', `Connecté : ${u ? u.nom : ''}. Se déconnecter`); setWho();
     const n = DLS.list('locations').filter(l => l.statut === 'demande').length, b = root.querySelector('.badge'); b.hidden = !n; b.textContent = n;
