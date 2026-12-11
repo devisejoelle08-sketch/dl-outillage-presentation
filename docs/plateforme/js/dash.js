@@ -4,7 +4,7 @@ window.DashView = (() => {
   const root = document.getElementById('dashRoot');
   const MAX = 10;
   let me = null, sec = 'apercu', selDoc = null, selC = null, segL = 'actives', qInv = '', catInv = -1, booted = false;
-  const SECS = [['apercu', 'Vue d’ensemble'], ['mobile', 'Téléphone · QR code'], ['inventaire', 'Inventaire'], ['locations', 'Locations'], ['clients', 'Clients'], ['devis', 'Devis'], ['factures', 'Factures'], ['finances', 'Résultats et marges'], ['achats', 'Achats et investissements'], ['users', 'Utilisateurs'], ['sync', 'Synchronisation']];
+  const SECS = [['apercu', 'Vue d’ensemble'], ['mobile', '📱 Connecter mon téléphone'], ['inventaire', 'Inventaire'], ['locations', 'Locations'], ['clients', 'Clients'], ['devis', 'Devis'], ['factures', 'Factures'], ['finances', 'Résultats et marges'], ['achats', 'Achats et investissements'], ['users', 'Utilisateurs'], ['sync', 'Synchronisation']];
 
   function splash() {
     root.innerHTML = `<section class="ds-splash"><div class="stage"></div><div class="side"><div class="kick">Espace de gestion</div><h1>DL Outillage<br>pilotage</h1>
@@ -20,7 +20,7 @@ window.DashView = (() => {
       me = u ? {id: u.id, nom: u.nom, role: u.role} : {id: '', nom: id, role: 'Administrateur'}; sessionStorage.setItem('dl-dash-me', JSON.stringify(me)); shell(); });
   }
   function shell() {
-    root.innerHTML = `<div class="ds"><aside><div class="brand"><span class="l3d" aria-hidden="true"></span><span>DL Outillage<small>Gestion</small></span></div><nav></nav>
+    root.innerHTML = `<div class="ds"><aside><div class="brand"><span class="l3d" aria-hidden="true"></span><span>DL Outillage<small>Gestion</small></span></div><button class="tel-btn" data-tel>📱 Connecter mon téléphone</button><nav></nav>
       <div class="me"><span class="sync"></span>${esc(me.nom)} · ${esc(me.role)}<a href="#comptabilite" style="display:block;padding:6px 0;color:var(--ink)">Ouvrir la comptabilité</a><button class="lo">Se déconnecter</button></div></aside><main id="dmain"></main></div>`;
     root.querySelector('.lo').onclick = () => { me = null; booted = false; DLT.logout(); };
     if (window.mountLogo3D) mountLogo3D(root.querySelector('.brand .l3d'), {mini: true, intro: false});
@@ -152,7 +152,7 @@ window.DashView = (() => {
     const r = DLS.relais?.(), url = r ? location.origin + location.pathname + '?salle=' + r.salle + '#app' : null;
     let qr = '';
     if (url && window.qrcode) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({cellSize: 6, margin: 3, scalable: true}); }
-    m.innerHTML = head('Connecter un téléphone') + (r ? `<div class="cols"><div class="pan mob-qr"><h3>Scannez avec l’appareil photo du téléphone</h3>
+    m.innerHTML = head('Connecter mon téléphone') + (r ? `<div class="cols"><div class="pan mob-qr"><h3>Scannez avec l’appareil photo du téléphone</h3>
       <div class="qrbox">${qr}</div>
       <p class="small mute">iPhone ou Android : ouvrez l’appareil photo, visez le code, touchez le lien. L’application s’ouvre déjà reliée à ce dashboard, au site et à la comptabilité.</p>
       <div class="acts"><button class="btn" data-copyqr="${esc(url)}">Copier le lien</button><a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le lien</a></div></div>
