@@ -2,7 +2,7 @@
    En ligne (artifact Claude) : base de données partagée de l'artifact, en temps réel entre appareils.
    Hors ligne (ZIP ouvert sur l'ordinateur) : localStorage + diffusion entre onglets du même navigateur. */
 window.DLS = (() => {
-  const COLLS = ['materiel', 'locations', 'clients', 'devis', 'factures', 'achats', 'users', 'messages', 'historique', 'ecritures'];
+  const COLLS = ['materiel', 'locations', 'clients', 'devis', 'factures', 'achats', 'users', 'messages', 'historique', 'ecritures', 'imports'];
   const S = {}; COLLS.forEach(c => S[c] = new Map());
   const subs = new Set();
   const st = {mode: 'init', etat: 'Connexion à la base…', maj: null, synced: false};

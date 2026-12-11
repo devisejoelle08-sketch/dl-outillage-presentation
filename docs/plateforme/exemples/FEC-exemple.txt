@@ -1,0 +1,9 @@
+JournalCode	JournalLib	EcritureNum	EcritureDate	CompteNum	CompteLib	CompAuxNum	CompAuxLib	PieceRef	PieceDate	EcritureLib	Debit	Credit	EcritureLet	DateLet	ValidDate	Montantdevise	Idevise
+VT	Journal des ventes	VT000001	20251015	411000	Clients	CBTPNORD	BTP Nord	F2025-101	20251015	Location mini-pelle 3 jours	540,00	0,00			20251031		
+VT	Journal des ventes	VT000001	20251015	706000	Prestations de services			F2025-101	20251015	Location mini-pelle 3 jours	0,00	450,00			20251031		
+VT	Journal des ventes	VT000001	20251015	445710	TVA collectée			F2025-101	20251015	Location mini-pelle 3 jours	0,00	90,00			20251031		
+AC	Journal des achats	AC000001	20251020	606100	Fournitures non stockables (eau, énergie)			FA-8891	20251020	Gasoil atelier	250,00	0,00			20251031		
+AC	Journal des achats	AC000001	20251020	445660	TVA déductible			FA-8891	20251020	Gasoil atelier	50,00	0,00			20251031		
+AC	Journal des achats	AC000001	20251020	401000	Fournisseurs	FTOTAL	TotalEnergies	FA-8891	20251020	Gasoil atelier	0,00	300,00			20251031		
+BQ	Journal de banque	BQ000001	20251031	512000	Banque			REM-1031	20251031	Remise chèque BTP Nord	540,00	0,00			20251031		
+BQ	Journal de banque	BQ000001	20251031	411000	Clients	CBTPNORD	BTP Nord	REM-1031	20251031	Remise chèque BTP Nord	0,00	540,00			20251031		

@@ -238,3 +238,7 @@ html.apk body[data-mode=app]{overflow:hidden}
 body[data-mode=app] .demo-bn{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))}
 .splash .st{width:min(100%,360px);height:min(48%,360px)}
 .drw-hd .drw-av{color:#d32f2f;font-size:20px}
+.imp-ban{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--red)!important;margin-bottom:16px}
+.imp-steps{padding-left:22px;line-height:1.6}.imp-logs{display:flex;flex-wrap:wrap;gap:8px}
+.imp-log{background:var(--p2);border:1px solid var(--line);color:var(--ink);padding:8px 12px;cursor:pointer;font:600 14px/1.2 inherit}.imp-log.on{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red);color:#fff}
+.imp-file{cursor:pointer;display:inline-flex}.imp-prev{border:1px solid var(--red)!important;margin-top:16px}
