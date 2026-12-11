@@ -17,6 +17,7 @@
   }
   function go() {
     const h = location.hash.slice(1); let m = modeOf(h);
+    if (m === 'hub' && matchMedia('(max-width: 860px)').matches) { location.replace('#app'); return; } // téléphone : directement l’application
     gated = false; if (ZONE[m] && !DLT.gate(ZONE[m], '#' + h)) { m = 'team'; gated = true; }
     Object.entries(roots).forEach(([k, el]) => { el.hidden = k !== m; });
     document.body.dataset.mode = m;

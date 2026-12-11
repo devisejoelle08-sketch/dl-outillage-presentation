@@ -7,14 +7,14 @@
     return location.origin + location.pathname + (s ? '?salle=' + s : '') + '#app';
   }
   function ouvrir() {
-    const url = lien(); let qr = '';
+    const url = lien(), code = (url.match(/salle=([a-z0-9]+)/) || [])[1] || ''; let qr = '';
     if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({cellSize: 6, margin: 3, scalable: true}); }
     let d = document.getElementById('telModal'); if (d) d.remove();
     d = document.createElement('div'); d.id = 'telModal'; d.className = 'tel-modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Connecter mon téléphone');
     d.innerHTML = `<div class="tel-box"><button class="tel-x" aria-label="Fermer">✕</button>
       <h2>Connecter mon téléphone</h2>
       <p>Scannez ce code avec l’appareil photo du téléphone (iPhone ou Android). L’application DL Outillage s’ouvre, déjà reliée au site, au dashboard et à la comptabilité.</p>
-      <div class="tel-qr">${qr}</div>
+      <div class="tel-qr">${qr}</div>${code ? `<p style="text-align:center">Code de liaison : <b style="font-size:20px;letter-spacing:2px">${esc(code)}</b></p>` : ''}
       <ol><li><b>Scannez</b> le code et touchez le lien.</li>
       <li><b>Installez l’application</b> : iPhone, bouton Partager puis « Sur l’écran d’accueil » ; Android, menu ⋮ puis « Installer l’application ».</li>
       <li><b>Testez</b> : publiez un matériel ou saisissez une location sur le téléphone, il apparaît ici en quelques secondes.</li></ol>

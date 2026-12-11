@@ -42,7 +42,7 @@ window.DLT = (() => {
     return u;
   }
   const allowed = z => can(me(), z);
-  function logout() { sessionStorage.removeItem(SK); shown = null; view = 'home'; location.hash = '#team'; show(); }
+  function logout() { sessionStorage.removeItem(SK); shown = null; view = 'home'; location.hash = window.DL_APK ? '#app' : '#team'; show(); }
   const noPw = () => !users().some(u => u.pw?.hash && isAdmin(u));
 
   /* ---------- écrans ---------- */
@@ -57,7 +57,7 @@ window.DLT = (() => {
       ${zone ? `<p class="tm-need">Connectez-vous pour ouvrir <b>${esc(zone)}</b>.</p>` : ''}
       <form class="login plate tm-login" autocomplete="on"><h2>Connexion</h2><label for="t-id">Identifiant</label><input id="t-id" required autocomplete="username" autocapitalize="off" spellcheck="false">
       <label for="t-pw">Mot de passe</label><div class="tm-pwf"><input id="t-pw" type="password" required autocomplete="current-password"><button type="button" class="tm-eye" aria-label="Afficher le mot de passe">👁</button></div>
-      <p class="err" aria-live="polite"></p><button class="btn red wide">Se connecter</button>
+      <p class="err" aria-live="polite"></p><button class="btn red wide">Se connecter</button>${window.DL_APK ? '<p class="tm-demo">Version de test : identifiant <b>demo</b>, mot de passe <b>Demo2026</b>. Vos employés se connectent avec les identifiants créés dans le dashboard (DL Outillage Team).</p>' : ''}
       <p class="small mute" style="margin:12px 0 0">Mot de passe oublié : demandez à un administrateur de le réinitialiser dans DL Outillage Team.</p></form>`);
     const f = root.querySelector('form');
     f.addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const err = f.querySelector('.err');

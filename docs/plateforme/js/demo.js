@@ -8,11 +8,12 @@
     const u = DLS.get('users', ID); if (!u?.pw?.hash) return false;
     let s = null; try { s = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
     if (DLT.me()) return true;
+    if (window.DL_APK) return true; // application Android : vraie connexion avec l’identifiant créé dans DL Outillage Team
     sessionStorage.setItem(SK, JSON.stringify({uid: ID, v: u.pw.v, t: Date.now()}));
     dispatchEvent(new HashChangeEvent('hashchange')); banner(); return true;
   }
   function banner() {
-    if (shown) return; shown = true; const b = document.createElement('div'); b.textContent = 'Version de démonstration · identifiant demo, mot de passe Demo2026';
+    if (shown) return; shown = true; if (document.body.dataset.mode === 'app') return; const b = document.createElement('div'); b.className = 'demo-bn'; b.textContent = 'Version de démonstration · identifiant demo, mot de passe Demo2026';
     b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:9999;background:#d32f2f;color:#fff;font:600 13px/1.2 system-ui,sans-serif;padding:8px 14px;border-radius:20px;box-shadow:0 4px 18px #0008;pointer-events:none;max-width:92vw;text-align:center';
     document.body.appendChild(b); setTimeout(() => b.remove(), 7000);
   }

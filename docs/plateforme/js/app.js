@@ -10,7 +10,16 @@ window.AppView = (() => {
       <ul class="side-list"><li><b>Parc</b> quantités, loués, disponibles, fiche et tarifs</li><li><b>Locations</b> demandes du site, sorties, retours, facturation</li><li><b>＋</b> photo ou vidéo, description, prix, Publier</li><li><b>Suivi</b> occupation, chiffre d’affaires, retours</li></ul>
       <p class="small mute">Sur téléphone, ouvrez ce même lien : l’application passe en plein écran.</p></aside>
       <div class="phone"><div class="scr">
-        <header class="ah"><span class="l3d" aria-hidden="true"></span><div><b>DL Outillage</b><span class="sync"></span></div><button class="who tm-who" title="Se déconnecter de DL Outillage Team"></button></header>
+        <header class="ah"><button class="burg" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i><i></i></button><span class="l3d" aria-hidden="true"></span><div><b>DL Outillage</b><span class="uname"></span><span class="sync"></span></div></header>
+        <div class="drw-bg" hidden></div><nav class="drw" aria-label="Menu de l’application" hidden><div class="drw-hd"><span class="drw-av"></span><div><b class="drw-nom"></b><span class="drw-role"></span></div></div>
+          <div class="drw-sec">Application</div>
+          <button data-m="parc">🏠 Parc et inventaire</button><button data-m="loc">📅 Locations et réservations</button><button data-m="add">📷 Ajouter un matériel (photo, vidéo)</button><button data-m="suivi">📊 Suivi et graphiques</button><button data-m="plus">👤 Mon compte et synchronisation</button>
+          <div class="drw-sec">Autres outils</div>
+          <a href="#accueil">🌐 Site internet</a><a href="#dashboard">🖥️ Dashboard de gestion</a><a href="#comptabilite">📒 Comptabilité</a><a href="#team">🔑 DL Outillage Team</a>
+          <div class="drw-sec">Téléphone</div>
+          <button data-m="guide">📖 Guide de démarrage</button><button data-m="relier">🔗 Relier au dashboard (code)</button><button data-m="ping">🔄 Tester la synchronisation</button>
+          <p class="drw-sync small"></p>
+          <button data-m="out" class="drw-out">⏻ Se déconnecter</button></nav>
         <div class="body" id="abody"></div>
         <nav class="tabs" aria-label="Navigation de l’application">
           <button data-t="parc"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5v10H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 19v-6h8v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Parc</button>
@@ -18,13 +27,53 @@ window.AppView = (() => {
           <button data-t="add" class="plus" aria-label="Ajouter un matériel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3"/></svg></button>
           <button data-t="suivi"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" fill="none"/></svg>Suivi</button>
           <button data-t="plus"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compte</button>
-        </nav></div><div class="splash"><div class="st"></div><b>DL OUTILLAGE</b><span>Synchronisation…</span></div></div></div>`;
+        </nav></div><div class="splash"><div class="st"></div><span class="wk">Bienvenue sur votre application</span><b>DL OUTILLAGE</b><span>Location · Vente · Dépannage</span></div><div class="guide" hidden></div></div></div>`;
     root.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; sel = null; form = null; draw(); root.querySelector('#abody').scrollTop = 0; });
-    root.querySelector('.who').addEventListener('click', () => DLT.logout());
+    const drw = root.querySelector('.drw'), bg = root.querySelector('.drw-bg'), bu = root.querySelector('.burg');
+    const menu = o => { drw.hidden = bg.hidden = !o; drw.classList.toggle('on', o); bu.setAttribute('aria-expanded', o); };
+    bu.addEventListener('click', () => menu(drw.hidden)); bg.addEventListener('click', () => menu(false));
+    drw.addEventListener('click', e => {
+      const b = e.target.closest('[data-m],a'); if (!b) return; menu(false); const m = b.dataset.m; if (!m) return;
+      if (m === 'out') return DLT.logout();
+      if (m === 'ping') return DLU.ping();
+      if (m === 'guide') return guide(0);
+      if (m === 'relier') return relier();
+      if (false) { const c = (prompt('Code de liaison affiché par « Connecter mon téléphone » sur le dashboard :') || '').trim().toLowerCase(); if (!c) return; if (!/^[a-z0-9]{8,32}$/.test(c)) return toast('Code invalide'); localStorage.setItem('dl-salle', c); const u = new URL(location.href); u.searchParams.set('salle', c); location.replace(u.toString()); setTimeout(() => location.reload(), 50); return; }
+      tab = m; sel = null; form = null; draw(); root.querySelector('#abody').scrollTop = 0;
+    });
     root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange); root.addEventListener('input', onInput);
     if (window.mountLogo3D) { logo = mountLogo3D(root.querySelector('.ah .l3d'), {mini: true, intro: false}); const sp = root.querySelector('.splash .st'); mountLogo3D(sp, {dist: 10}); }
-    setTimeout(() => root.querySelector('.splash')?.classList.add('off'), 2600);
+    setTimeout(() => { root.querySelector('.splash')?.classList.add('off'); if (!localStorage.getItem('dl-guide-vu')) guide(0); }, 3400);
     booted = true;
+  }
+  function relier() {
+    const c = (prompt('Code de liaison affiché sur l’ordinateur (dashboard, bouton « Connecter mon téléphone ») :') || '').trim().toLowerCase(); if (!c) return;
+    if (!/^[a-z0-9]{8,32}$/.test(c)) return toast('Code invalide');
+    localStorage.setItem('dl-salle', c); const u = new URL(location.href); u.searchParams.set('salle', c); location.replace(u.toString()); setTimeout(() => location.reload(), 50);
+  }
+  let bip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+  function guide(i) {
+    const g = root.querySelector('.guide'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), r = DLS.relais?.(), u = DLT.me();
+    const inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const S = [
+      ['👋', 'Bienvenue', `<p>Votre application DL Outillage regroupe le parc, les locations, les photos du matériel et le suivi, reliés en direct au site, au dashboard et à la comptabilité.</p><p>Ce guide vous accompagne en 3 étapes.</p>`],
+      ['📲', 'Installer l’application', inst ? '<p class="ok">✓ L’application est déjà installée sur ce téléphone.</p>' : ios
+        ? '<ol><li>Touchez le bouton <b>Partager</b> <span class="gk">⬆︎</span> en bas de Safari.</li><li>Choisissez <b>« Sur l’écran d’accueil »</b>.</li><li>Touchez <b>Ajouter</b> : l’icône DL Outillage apparaît sur l’écran d’accueil.</li></ol>'
+        : `<ol><li>Touchez le menu <b>⋮</b> en haut à droite de Chrome.</li><li>Choisissez <b>« Installer l’application »</b> ou « Ajouter à l’écran d’accueil ».</li><li>Confirmez : l’icône DL Outillage apparaît sur l’écran d’accueil.</li></ol>${bip ? '<button class="btn red wide" data-g="inst">Installer maintenant</button>' : ''}`],
+      ['🔗', 'Relier au dashboard', (r && r.appareils ? `<p class="ok">✓ Ce téléphone est relié au dashboard (${r.appareils + 1} appareils).</p>` : '') +
+        `<ol><li>Sur l’ordinateur, ouvrez le <b>dashboard</b>.</li><li>Cliquez sur le bouton rouge <b>« 📱 Connecter mon téléphone »</b>.</li><li>Scannez le <b>QR code</b> avec l’appareil photo de ce téléphone et touchez le lien.</li></ol><p class="small mute">Pas d’appareil photo ? Saisissez le code de liaison affiché sous le QR code.</p><button class="btn wide" data-g="code">Saisir le code de liaison</button>`],
+      ['✅', 'Vous êtes prêt', `<p>${u ? `Vous êtes connecté en tant que <b>${esc(u.nom)}</b>.` : 'Connectez-vous avec l’identifiant créé dans le dashboard (DL Outillage Team).'}</p><p>Le menu <b>☰</b> en haut à gauche donne accès à toutes les fonctions : parc, locations, ajout de matériel en photo, suivi, site, dashboard, comptabilité.</p><p>Essayez : ajoutez un matériel avec le bouton <b>＋</b>, il apparaît sur le site et le dashboard en quelques secondes.</p>`]];
+    const [ic, t, body] = S[i];
+    g.innerHTML = `<div class="gbox"><div class="gdots">${S.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><div class="gic">${ic}</div><div class="gst">Étape ${i + 1} sur ${S.length}</div><h2>${t}</h2><div class="gbody">${body}</div>
+      <div class="gnav">${i ? '<button class="btn ghost" data-g="prev">Précédent</button>' : '<button class="btn ghost" data-g="skip">Passer</button>'}<button class="btn red" data-g="${i < S.length - 1 ? 'next' : 'end'}">${i < S.length - 1 ? 'Suivant' : 'Commencer'}</button></div></div>`;
+    g.hidden = false;
+    g.onclick = async e => {
+      const b = e.target.closest('[data-g]'); if (!b) return; const a = b.dataset.g;
+      if (a === 'next') return guide(i + 1); if (a === 'prev') return guide(i - 1);
+      if (a === 'skip' || a === 'end') { localStorage.setItem('dl-guide-vu', '1'); g.hidden = true; return; }
+      if (a === 'code') return relier();
+      if (a === 'inst' && bip) { bip.prompt(); try { await bip.userChoice; } catch (x) {} bip = null; guide(i); }
+    };
   }
   const users = () => DLS.list('users').sort((a, b) => String(a.cree).localeCompare(String(b.cree)));
   function setWho() { const u = DLS.get('users', userId); DLS.setWho({nom: u ? u.nom : 'Application', src: 'app'}); }
@@ -32,8 +81,10 @@ window.AppView = (() => {
   function header() {
     const s = root.querySelector('.sync'), st = DLS.st;
     s.className = 'sync ' + (st.synced ? 'on' : ''); s.textContent = st.mode === 'cloud' ? (st.synced ? 'Synchronisé en direct' : 'Connexion…') : st.mode === 'local' ? (DLS.relais?.() ? (DLS.relais().appareils ? 'Relié au dashboard · en direct' : 'En ligne · prêt à relier') : 'Local · onglets synchronisés') : 'Connexion…';
-    const u = DLT.me(), w = root.querySelector('.who'); userId = u ? u.id : '';
-    w.innerHTML = `${esc(u ? u.nom.split(' ')[0] : '')} <span aria-hidden="true">⏻</span>`; w.setAttribute('aria-label', `Connecté : ${u ? u.nom : ''}. Se déconnecter`); setWho();
+    const u = DLT.me(); userId = u ? u.id : '';
+    root.querySelector('.uname').textContent = u ? u.nom : ''; root.querySelector('.drw-nom').textContent = u ? u.nom : '';
+    root.querySelector('.drw-role').textContent = u ? [u.role, u.ag].filter(Boolean).join(' · ') : ''; root.querySelector('.drw-av').textContent = u ? (u.nom || '?').trim()[0].toUpperCase() : '';
+    root.querySelector('.drw-sync').textContent = st.etat; setWho();
     const n = DLS.list('locations').filter(l => l.statut === 'demande').length, b = root.querySelector('.badge'); b.hidden = !n; b.textContent = n;
     root.querySelectorAll('.tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.t === tab));
   }
@@ -111,7 +162,7 @@ window.AppView = (() => {
   }
   function plus() {
     const st = DLS.st, f = DLU.feed(10);
-    return `<h2>Compte et synchronisation</h2><div class="card"><p><b>${esc(DLS.who().nom)}</b><br><span class="small mute">Connecté via DL Outillage Team. Touchez votre nom en haut à droite pour vous déconnecter.</span></p>
+    return `<h2>Compte et synchronisation</h2><div class="card"><p><b>${esc(DLS.who().nom)}</b><br><span class="small mute">Connecté via DL Outillage Team. Menu ☰ en haut à gauche pour toutes les fonctions et la déconnexion.</span></p>
       <p class="small">${esc(st.etat)}</p><button class="btn sm" data-ping>Tester la synchronisation</button><p class="small pingout" aria-live="polite">${esc(DLU.P.txt)}</p></div>
       <div class="card"><h3>Les autres outils</h3><div class="acts"><a class="btn sm" href="#accueil">Voir le site</a><a class="btn sm" href="#dashboard">Dashboard</a><a class="btn sm ghost" href="#plateforme">Plateforme</a></div></div>
       <div class="card"><h3>Activité récente</h3>${f.map(a => `<div class="li"><span>${esc(a.txt)}<br><small class="mute">${esc(DLU.SRC[a.src] || a.src || '')}${a.par ? ' · ' + esc(a.par) : ''}</small></span><small class="mute">${ago(a.t)}</small></div>`).join('') || '<p class="small mute">Rien pour l’instant.</p>'}</div>`;

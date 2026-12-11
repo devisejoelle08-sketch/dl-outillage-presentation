@@ -200,3 +200,41 @@ body[data-mode=app] .dock{bottom:auto;top:10px}
 .tel-qr{background:#fff;border:2px solid #d32f2f;border-radius:12px;padding:10px;width:min(260px,100%);margin:10px auto}.tel-qr svg{display:block;width:100%;height:auto}
 .tel-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:#111}
 .tel-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tel-box .btn{color:#fff;background:#111}.tel-box .btn.ghost{color:#111;background:#fff}.ds aside .tel-btn{font-size:13px}
+/* application : menu ☰ et nom de l'employé */
+.ah .burg{flex:none;width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px!important;background:none!important;border:1px solid var(--line)!important;min-height:0!important;cursor:pointer}
+.ah .burg i{display:block;height:2px;background:#fff;border-radius:2px}
+.ah .uname{display:block;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ah>div{min-width:0}
+.drw-bg{position:absolute;inset:0;background:#000a;z-index:40}
+.drw{position:absolute;top:0;bottom:0;left:0;width:min(86%,330px);z-index:41;background:#0d0f12;border-right:2px solid var(--red);overflow-y:auto;padding:0 0 calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .2s}
+.drw.on{transform:none}
+.drw-hd{display:flex;gap:12px;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 16px 16px;background:linear-gradient(135deg,#d32f2f,#7a1410)}
+.drw-av{width:44px;height:44px;border-radius:50%;background:#fff;color:#d32f2f;text-align:center;flex:none}
+.drw-hd b{display:block;font-size:17px;color:#fff}.drw-hd span{font-size:12.5px;color:#ffe2e0}
+.drw-sec{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);padding:14px 16px 4px}
+.drw button,.drw a{display:block;width:100%;text-align:left;background:none!important;border:0!important;border-radius:0!important;color:#fff;font:600 15px/1.3 inherit;padding:12px 16px!important;text-decoration:none;min-height:0!important;cursor:pointer}
+.drw button:hover,.drw a:hover{background:#ffffff10!important}
+.drw-sync{padding:6px 16px;color:var(--mute);margin:0}
+.drw .drw-out{color:#ff6b62;margin-top:auto;border-top:1px solid var(--line)!important}
+html.apk .dock,html.apk .tel-btn,html.apk [data-tel]{display:none!important}
+html.apk .app-wrap{display:block;padding:0}html.apk .app-side{display:none}
+html.apk .phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none}
+html.apk body[data-mode=app]{overflow:hidden}
+.tm-demo{font-size:13px;color:var(--mute);margin-top:10px}
+/* accueil animé et guide */
+.splash .st{transform:scale(.04);opacity:0;animation:dlzoom 1.6s cubic-bezier(.2,.9,.25,1.15) .15s forwards}
+@keyframes dlzoom{0%{transform:scale(.04);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+.splash .wk{color:#fff!important;font-size:15px!important;font-weight:600;opacity:0;animation:dlfade .6s ease 1.5s forwards}
+.splash b,.splash span:last-child{opacity:0;animation:dlfade .6s ease 1.8s forwards}
+@keyframes dlfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.guide{position:absolute;inset:0;z-index:30;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.gbox{width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:#121418;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:16px;padding:18px 18px 16px;animation:dlfade .35s ease}
+.gdots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}.gdots i{width:22px;height:4px;border-radius:2px;background:#333}.gdots i.on{background:var(--red)}
+.gic{font-size:40px;text-align:center}.gst{text-align:center;font-size:12px;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+.gbox h2{text-align:center;margin:4px 0 10px;font-size:22px}
+.gbody{font-size:15px;line-height:1.5}.gbody ol{padding-left:22px}.gbody li{margin:6px 0}.gbody .ok{color:var(--ok);font-weight:700}.gbody .btn{margin-top:8px}.gk{display:inline-block;border:1px solid var(--line);padding:0 6px;border-radius:4px}
+.gnav{display:flex;gap:10px;margin-top:14px}.gnav .btn{flex:1}
+.drw-av{font-weight:800;font-size:20px;line-height:44px;font-family:inherit}
+body[data-mode=app] .demo-bn{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))}
+.splash .st{width:min(100%,360px);height:min(48%,360px)}
+.drw-hd .drw-av{color:#d32f2f;font-size:20px}
